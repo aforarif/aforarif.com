@@ -280,4 +280,37 @@ document.addEventListener("DOMContentLoaded", () => {
     note.textContent = "Your email app should open now. Thanks for reaching out!";
     note.classList.remove("error");
   });
+
+  // Global clients map: link map countries and list rows, show tooltip
+  const wm = document.querySelector(".world-map");
+  if (wm) {
+    const tip = wm.querySelector(".wm-tip");
+    const rows = {};
+    document.querySelectorAll(".geo-row").forEach(r => { rows[r.dataset.k] = r; });
+    const setOn = (k, on) => {
+      wm.querySelectorAll(`.wm-c[data-k="${k}"]`).forEach(c => c.classList.toggle("on", on));
+      if (rows[k]) rows[k].classList.toggle("on", on);
+    };
+    const showTip = (k, x, y) => {
+      const r = rows[k]; if (!r) return;
+      tip.innerHTML = `${r.querySelector(".geo-name").textContent}<b>${r.querySelector(".geo-pct").textContent}</b>`;
+      tip.style.left = x + "px"; tip.style.top = y + "px"; tip.hidden = false;
+    };
+    const pinPos = k => {
+      const pin = wm.querySelector(`.wm-pin[data-k="${k}"]`);
+      const b = pin.getBoundingClientRect(), w = wm.getBoundingClientRect();
+      return [b.left + b.width / 2 - w.left, b.top + b.height / 2 - w.top];
+    };
+    wm.querySelectorAll(".wm-c").forEach(c => {
+      const k = c.dataset.k;
+      c.querySelector("title")?.remove();
+      c.addEventListener("pointerenter", () => { setOn(k, true); showTip(k, ...pinPos(k)); });
+      c.addEventListener("pointerleave", () => { setOn(k, false); tip.hidden = true; });
+    });
+    Object.entries(rows).forEach(([k, r]) => {
+      if (!wm.querySelector(`.wm-pin[data-k="${k}"]`)) return;
+      r.addEventListener("pointerenter", () => { setOn(k, true); showTip(k, ...pinPos(k)); });
+      r.addEventListener("pointerleave", () => { setOn(k, false); tip.hidden = true; });
+    });
+  }
 });
