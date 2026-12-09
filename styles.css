@@ -568,7 +568,7 @@ p + p { margin-top: 1rem; }
 .topbar { position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 52; color: #fff; font-size: .95rem; letter-spacing: .01em; background: linear-gradient(90deg, var(--brand-deep), var(--brand) 55%, var(--brand-deep)); }
 .topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .topbar a { color: #fff; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
-.topbar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.topbar svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tb-phone:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .tb-cta { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); padding: 6px 16px; border-radius: 999px; font-weight: 600 !important; transition: background .2s, color .2s; }
 .tb-cta:hover { background: #fff; color: var(--brand) !important; }
@@ -632,3 +632,13 @@ p + p { margin-top: 1rem; }
 @media (max-width: 920px) { .geo-grid { grid-template-columns: 1fr; gap: 28px; } }
 @media (max-width: 600px) { .geo-row { padding: 6px 4px; } .wm-dot { stroke-width: 1.4; } }
 @media (prefers-reduced-motion: reduce) { .wm-pulse { animation: none; opacity: 0; } .geo-bar i { transition: none; } }
+
+/* Topbar: international call + SMS */
+.tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tb-sms { font-size: .82rem; font-weight: 600 !important; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); gap: 6px !important; transition: background .2s, color .2s; }
+.tb-sms:hover { background: #fff; color: var(--brand) !important; }
+.tb-sms svg { width: 15px !important; height: 15px !important; }
+.ci-multi { display: flex; flex-direction: column; line-height: 1.35; }
+.ci-multi small { color: var(--muted); font-size: .8rem; }
+.ci-multi small a { color: var(--brand); font-weight: 600; }
+@media (max-width: 420px) { .tb-sms span { display: none; } .tb-sms { padding: 6px; } .tb-left { gap: 6px; } .topbar { font-size: .84rem; } }
