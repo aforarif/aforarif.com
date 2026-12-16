@@ -39,7 +39,8 @@
       var pretty = "+1 (" + n.slice(2, 5) + ") " + n.slice(5, 8) + "-" + n.slice(8);
       var apply = function () {
         document.querySelectorAll("[data-tel]").forEach(function (a) {
-          a.href = (a.dataset.tel === "sms" ? "sms:" : "tel:") + n;
+          var t = a.dataset.tel;
+          a.href = t === "wa" ? "https://wa.me/" + n.slice(1) + "?text=" + encodeURIComponent("Hi Arif, I found you on aforarif.com and would like to discuss my marketing.") : (t === "sms" ? "sms:" : "tel:") + n;
           a.querySelectorAll(".tel-text").forEach(function (s) { s.textContent = pretty; });
         });
       };
