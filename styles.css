@@ -642,3 +642,10 @@ p + p { margin-top: 1rem; }
 .ci-multi small { color: var(--muted); font-size: .8rem; }
 .ci-multi small a { color: var(--brand); font-weight: 600; }
 @media (max-width: 420px) { .tb-sms span { display: none; } .tb-sms { padding: 6px; } .tb-left { gap: 6px; } .topbar { font-size: .84rem; } }
+
+/* Logo tagline */
+.logo-text { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.logo-word { line-height: 1.1; }
+.logo-tag { margin-top: 4px; font-size: .56rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.logo-light .logo-tag { color: #CDB9EA; }
+.footer .logo-tag { font-size: .62rem; letter-spacing: .22em; }
