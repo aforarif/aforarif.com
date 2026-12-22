@@ -244,6 +244,75 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
+  // AI automation request form: sends to the same Google Apps Script as the audit pop-up,
+  // tagged form=ai-automation so the script writes it to its own tab and emails a notification
+  (() => {
+    const form = document.getElementById("aiForm");
+    if (!form) return;
+    const note = document.getElementById("aiNote");
+    const btn = document.getElementById("aiSubmit");
+    const areasBox = document.getElementById("aiAreas");
+    const noteText = note.innerHTML;
+    const say = text => { note.textContent = text; note.classList.add("error"); };
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = form.elements;
+      const name = f.name.value.trim(), email = f.email.value.trim(), details = f.details.value.trim();
+      let website = f.website.value.trim();
+      const areas = [...form.querySelectorAll('input[name="areas"]:checked')].map(i => i.value);
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+      const siteOk = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(website);
+      f.name.classList.toggle("invalid", !name);
+      f.email.classList.toggle("invalid", !emailOk);
+      f.website.classList.toggle("invalid", !siteOk);
+      f.details.classList.toggle("invalid", !details);
+      areasBox.classList.toggle("invalid", !areas.length);
+      const bad = [];
+      if (!name) bad.push("your name");
+      if (!emailOk) bad.push("a valid email");
+      if (!siteOk) bad.push("your website");
+      if (!areas.length) bad.push("what you want to automate");
+      if (!details) bad.push("a short description");
+      if (bad.length) { say("Please add " + bad.join(", ").replace(/, ([^,]*)$/, " and $1") + "."); return; }
+      note.classList.remove("error"); note.innerHTML = noteText;
+      if (!/^https?:\/\//i.test(website)) website = "https://" + website;
+
+      const done = () => {
+        document.getElementById("aiFormBody").hidden = true;
+        document.getElementById("aiFormDone").hidden = false;
+      };
+      if (f.company.value) { done(); return; } // spam bot filled the hidden field
+
+      const data = {
+        form: "ai-automation", name, email, website,
+        phone: f.phone.value.trim(), areas: areas.join(", "), details,
+        tools: f.tools.value.trim(), hours: f.hours.value, budget: f.budget.value, timeline: f.timeline.value,
+        page: location.href,
+        // Until the Apps Script has the AI route, the old script saves only name, email, website, page and source,
+        // so a short summary rides in "source" to keep the request readable in the audit tab
+        source: ("AI automation form: " + areas.join(", ") + " | " + details).slice(0, 480)
+      };
+      if (AUDIT_ENDPOINT) {
+        btn.disabled = true; btn.textContent = "Sending...";
+        try {
+          await fetch(AUDIT_ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
+          done();
+        } catch (err) {
+          say("Couldn't send right now. Please try again or email contact@aforarif.com.");
+        } finally {
+          btn.disabled = false; btn.textContent = "Send my automation request";
+        }
+      } else {
+        const body = `Name: ${name}\nEmail: ${email}\nWebsite: ${website}\nPhone: ${data.phone || "Not provided"}\n` +
+          `Automate: ${data.areas}\nTools: ${data.tools || "Not provided"}\nTime per week: ${data.hours}\n` +
+          `Budget: ${data.budget}\nStart: ${data.timeline}\n\n${details}`;
+        window.location.href = `mailto:contact@aforarif.com?subject=${encodeURIComponent("AI automation request: " + name)}&body=${encodeURIComponent(body)}`;
+        done();
+      }
+    });
+  })();
+
   // Footer year
   document.getElementById("year").textContent = new Date().getFullYear();
 
